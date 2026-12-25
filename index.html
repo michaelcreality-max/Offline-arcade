@@ -2,1087 +2,1679 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#151b36">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Offline Arcade Pro</title>
+<meta name="theme-color" content="#090d1c">
+<link rel="manifest" href="./manifest.json">
+<title>Offline Arcade Pro 3.0</title>
+
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:#090d1c;color:white;
- font-family:Arial,sans-serif;text-align:center
+ margin:0;background:#090d1c;color:#fff;
+ font-family:Arial,sans-serif;
 }
-header{padding:25px;background:#151b36}
-h1{color:#a78bfa;font-size:35px;margin:5px}
-header p{color:#aab5d1}
-#menu{
- display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
- max-width:1100px;margin:25px auto;gap:18px;padding:15px
+header{
+ padding:25px 15px;text-align:center;
+ background:linear-gradient(120deg,#171b40,#30205c,#111a38);
+ border-bottom:1px solid #55458b;
+}
+header h1{
+ margin:0;color:#c4a5ff;
+ font-size:clamp(25px,5vw,42px);
+ letter-spacing:2px;
+}
+header p{color:#b7b9d9}
+main{max-width:1150px;margin:auto;padding:20px}
+.stats{
+ display:flex;justify-content:center;
+ flex-wrap:wrap;gap:12px;margin:20px 0;
+}
+.stat{
+ background:#202849;padding:12px 18px;
+ border-radius:12px;color:#d7c8ff;
+ border:1px solid #39436c;
+}
+.section-title{
+ color:#c4a5ff;margin-top:30px;
+}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ gap:18px;
 }
 .card{
- background:#1b2443;border:1px solid #39446b;
- border-radius:16px;padding:22px
+ background:linear-gradient(145deg,#202849,#151b32);
+ border:1px solid #39436c;
+ border-radius:17px;padding:20px;
+ transition:.2s;text-align:center;
 }
-.card:hover{background:#29345b;transform:translateY(-3px)}
-.emoji{font-size:55px}
+.card:hover{
+ transform:translateY(-5px);
+ border-color:#a78bfa;
+ box-shadow:0 8px 25px #7045db44;
+}
+.card .emoji{font-size:55px}
+.card h3{color:#e3d5ff}
+.card p{font-size:13px;color:#aab5d1;min-height:35px}
 button,select{
- background:#8055ed;color:white;border:0;border-radius:8px;
- padding:11px 17px;margin:5px;cursor:pointer;font-size:14px
+ border:0;border-radius:9px;
+ padding:11px 16px;
+ background:#7045db;color:white;
+ font-weight:bold;cursor:pointer;
+ margin:4px;
 }
-button:hover{background:#a78bfa}
-#game{
- display:none;max-width:850px;margin:20px auto;
- padding:15px;background:#141b34;border-radius:15px
+button:hover{background:#956af0}
+button:disabled{opacity:.4;cursor:not-allowed}
+select{background:#252e50}
+.panel{
+ background:#19213c;border:1px solid #39436c;
+ border-radius:15px;padding:17px;margin:15px 0;
 }
+#game{display:none;text-align:center}
 canvas{
- background:#070b19;border:2px solid #48547b;
- border-radius:8px;width:min(100%,700px);height:auto;
- touch-action:none
+ display:block;width:100%;max-width:850px;
+ height:auto;margin:15px auto;
+ background:#080d1c;border:2px solid #59638a;
+ border-radius:12px;touch-action:none;
 }
-#info{font-size:16px;color:#c4b5fd;margin:12px}
-#message{color:#facc15;font-weight:bold;min-height:25px}
-#controls{margin:10px}
-footer{padding:25px;color:#71809e}
+#gameInfo{color:#c4a5ff}
+#message{color:#facc15;min-height:25px}
+#controls{max-width:850px;margin:auto}
+.bar{
+ height:12px;background:#353d59;
+ border-radius:10px;overflow:hidden;
+}
+.bar span{display:block;height:100%;background:#a78bfa}
+footer{text-align:center;color:#667397;padding:30px}
 </style>
 </head>
+
 <body>
 <header>
 <h1>🎮 OFFLINE ARCADE PRO</h1>
-<p>Five adventures. Multiple levels. One offline gaming world.</p>
+<p>THE ULTIMATE OFFLINE GAMING COLLECTION</p>
+<div class="stats">
+<div class="stat">⭐ Level <span id="playerLevel">1</span></div>
+<div class="stat">🏆 XP <span id="playerXP">0</span></div>
+<div class="stat">🎯 Games: 8</div>
+<div class="stat">💾 Local Progress</div>
+</div>
 </header>
 
-<div id="menu">
-<div class="card">
-<div class="emoji">🏎️</div>
-<h2>Racing Championship</h2>
-<p>Four tracks, traffic, coins and speed boosts.</p>
-<button onclick="start('race')">PLAY</button>
-</div>
-<div class="card">
-<div class="emoji">🧟</div>
-<h2>Zombie Survival</h2>
-<p>Survive increasingly difficult zombie waves.</p>
-<button onclick="start('zombie')">PLAY</button>
-</div>
-<div class="card">
-<div class="emoji">🏰</div>
-<h2>Tower Defense</h2>
-<p>Build towers and protect your kingdom.</p>
-<button onclick="start('tower')">PLAY</button>
-</div>
-<div class="card">
-<div class="emoji">⚔️</div>
-<h2>RPG Adventure</h2>
-<p>Explore dungeons and level up your hero.</p>
-<button onclick="start('rpg')">PLAY</button>
-</div>
-<div class="card">
-<div class="emoji">🚀</div>
-<h2>Space Invaders</h2>
-<p>Ten levels and increasingly powerful bosses.</p>
-<button onclick="start('space')">PLAY</button>
-</div>
+<main>
+<section id="menu">
+
+<div class="panel">
+<h2>👤 Player Profile</h2>
+<p>Player: <strong>Arcade Champion</strong></p>
+<p>Experience</p>
+<div class="bar"><span id="xpBar" style="width:0%"></span></div>
+<p id="totalStats">Start playing to build your record!</p>
 </div>
 
-<div id="game">
-<h2 id="title"></h2>
-<div id="info"></div>
+<h2 class="section-title">🎮 Select Your Game</h2>
+
+<div class="panel">
+<label for="difficulty">Difficulty:</label>
+<select id="difficulty">
+<option value="easy">Easy</option>
+<option value="normal" selected>Normal</option>
+<option value="hard">Hard</option>
+<option value="extreme">Extreme</option>
+</select>
+</div>
+
+<div class="grid" id="gameCards"></div>
+
+<div class="panel">
+<h2>🏆 Your Achievements</h2>
+<div id="achievements">No achievements yet. Start playing!</div>
+</div>
+</section>
+
+<section id="game">
+<h2 id="gameTitle"></h2>
+<div id="gameInfo"></div>
 <div id="message"></div>
-<canvas id="screen" width="700" height="500"></canvas>
+<canvas id="screen" width="850" height="520"></canvas>
 <div id="controls"></div>
-<button onclick="back()">⬅ MAIN MENU</button>
-<button onclick="restart()">↻ RESTART</button>
-</div>
+<button onclick="returnMenu()">⬅ ARCADE MENU</button>
+<button onclick="restartGame()">↻ RESTART GAME</button>
+</section>
+</main>
 
-<footer>OFFLINE ARCADE PRO • No internet required</footer>
+<footer>
+OFFLINE ARCADE PRO 3.0
+<br>All game progress saved locally
+</footer>
 
 <script>
+const catalog=[
+ ["race","🏎️","Racing Championship","4 tracks • Car upgrades • Championships"],
+ ["zombie","🧟","Zombie Survival","Weapons • Bosses • Survival waves"],
+ ["tower","🏰","Tower Defense","Tower upgrades • Multiple maps"],
+ ["rpg","⚔️","RPG Adventure","Quests • Equipment • Dungeons"],
+ ["space","🚀","Space Invaders","10 levels • Bosses • Weapon upgrades"],
+ ["platform","🕹️","Platform Explorer","Multiple worlds • Secret levels"],
+ ["brick","🧱","Brick Breaker","Power-ups • Special bricks"],
+ ["snake","🐍","Snake Evolution","Missions • Obstacles • High scores"]
+];
+
 const canvas=document.getElementById("screen");
 const ctx=canvas.getContext("2d");
-const menu=document.getElementById("menu");
-const game=document.getElementById("game");
-const info=document.getElementById("info");
-const message=document.getElementById("message");
-const controls=document.getElementById("controls");
-const title=document.getElementById("title");
 
-let current="",world={},running=false,raf=0,last=0;
+let currentGame="";
+let gameData={};
+let active=false;
+let animation=0;
+let lastTime=0;
 let keys={};
 
-function rand(a,b){return Math.random()*(b-a)+a}
-function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
-function rect(x,y,w,h,c){
- ctx.fillStyle=c;ctx.fillRect(x,y,w,h)
-}
-function circle(x,y,r,c){
- ctx.fillStyle=c;ctx.beginPath();
- ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()
-}
-function txt(s,x,y,size=18,c="white"){
- ctx.fillStyle=c;ctx.font=`bold ${size}px Arial`;
- ctx.fillText(s,x,y)
-}
-function stop(){
- running=false;cancelAnimationFrame(raf);keys={}
-}
-function back(){
- stop();game.style.display="none";menu.style.display="grid"
-}
-function restart(){if(current)start(current)}
+let saved=JSON.parse(localStorage.getItem("arcadePro3")||"{}");
 
-function start(type){
- stop();
- current=type;running=true;
- menu.style.display="none";game.style.display="block";
- title.textContent={
- race:"🏎️ RACING CHAMPIONSHIP",
- zombie:"🧟 ZOMBIE SURVIVAL",
- tower:"🏰 TOWER DEFENSE",
- rpg:"⚔️ RPG ADVENTURE",
- space:"🚀 SPACE INVADERS"
- }[type];
- message.textContent="";
- controls.innerHTML="";
- canvas.onpointerdown=null;
- canvas.onpointermove=null;
+saved.xp=saved.xp||0;
+saved.scores=saved.scores||{};
+saved.achievements=saved.achievements||[];
 
- if(type==="race")initRace();
- if(type==="zombie")initZombie();
- if(type==="tower")initTower();
- if(type==="rpg")initRPG();
- if(type==="space")initSpace();
+function save(){
+ localStorage.setItem("arcadePro3",JSON.stringify(saved));
+ updateProfile();
+}
 
- last=performance.now();
- raf=requestAnimationFrame(loop);
+function updateProfile(){
+ let level=Math.floor(saved.xp/500)+1;
+ document.getElementById("playerLevel").textContent=level;
+ document.getElementById("playerXP").textContent=saved.xp;
+ document.getElementById("xpBar").style.width=(saved.xp%500)/5+"%";
+ document.getElementById("totalStats").textContent=
+ "Total XP: "+saved.xp+" | Highest score: "+
+ Math.max(0,...Object.values(saved.scores));
+ document.getElementById("achievements").textContent=
+ saved.achievements.join(" • ")||"No achievements yet.";
+}
+
+function buildCards(){
+ document.getElementById("gameCards").innerHTML=
+ catalog.map(g=>`
+ <div class="card">
+ <div class="emoji">${g[1]}</div>
+ <h3>${g[2]}</h3>
+ <p>${g[3]}</p>
+ <p>🏆 Best: ${saved.scores[g[0]]||0}</p>
+ <button onclick="launchGame('${g[0]}')">PLAY GAME</button>
+ </div>`).join("");
+}
+
+function achievement(name){
+ if(!saved.achievements.includes(name)){
+ saved.achievements.push(name);
+ save();
+ }
+}
+
+function completeGame(){
+ let score=Math.floor(gameData.score||0);
+ let previous=saved.scores[currentGame]||0;
+ saved.scores[currentGame]=Math.max(previous,score);
+ saved.xp+=Math.max(10,Math.floor(score/5));
+ achievement("🎮 First Game");
+ if(score>=500)achievement("⭐ High Scorer");
+ save();
+ gameData.finished=true;
+ document.getElementById("message").textContent=
+ "GAME OVER • SCORE: "+score;
+}
+
+function returnMenu(){
+ stopGame();
+ document.getElementById("game").style.display="none";
+ document.getElementById("menu").style.display="block";
+ buildCards();
+}
+
+function stopGame(){
+ active=false;
+ cancelAnimationFrame(animation);
+ keys={};
+}
+
+function restartGame(){
+ launchGame(currentGame);
+}
+
+function launchGame(id){
+ stopGame();
+ currentGame=id;
+ gameData={score:0,finished:false};
+ document.getElementById("menu").style.display="none";
+ document.getElementById("game").style.display="block";
+ document.getElementById("gameTitle").textContent=
+ catalog.find(g=>g[0]===id)[1]+" "+catalog.find(g=>g[0]===id)[2];
+ document.getElementById("message").textContent="";
+ document.getElementById("controls").innerHTML="";
+ startSelectedGame(id);
+ active=true;
+ lastTime=performance.now();
+ animation=requestAnimationFrame(gameLoop);
 }
 
 document.addEventListener("keydown",e=>{
  keys[e.key.toLowerCase()]=true;
- if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();
+ if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))
+ e.preventDefault();
 });
 document.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
 
-function loop(t){
- if(!running)return;
- let dt=Math.min((t-last)/16.67,2);
- last=t;
- update(dt);
- draw();
- raf=requestAnimationFrame(loop);
+function gameLoop(time){
+ if(!active)return;
+ let dt=Math.min((time-lastTime)/16.67,2);
+ lastTime=time;
+ updateGame(dt);
+ drawGame();
+ animation=requestAnimationFrame(gameLoop);
 }
 
-function update(dt){
- if(current==="race")raceUpdate(dt);
- if(current==="zombie")zombieUpdate(dt);
- if(current==="tower")towerUpdate(dt);
- if(current==="rpg")rpgUpdate(dt);
- if(current==="space")spaceUpdate(dt);
+function random(min,max){
+ return Math.random()*(max-min)+min;
 }
-function draw(){
- ctx.clearRect(0,0,700,500);
- if(current==="race")raceDraw();
- if(current==="zombie")zombieDraw();
- if(current==="tower")towerDraw();
- if(current==="rpg")rpgDraw();
- if(current==="space")spaceDraw();
+function clamp(n,min,max){
+ return Math.max(min,Math.min(max,n));
+}
+function rect(x,y,w,h,color){
+ ctx.fillStyle=color;
+ ctx.fillRect(x,y,w,h);
+}
+function circle(x,y,r,color){
+ ctx.fillStyle=color;
+ ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+}
+function label(s,x,y,size=18,color="white"){
+ ctx.fillStyle=color;
+ ctx.font="bold "+size+"px Arial";
+ ctx.fillText(s,x,y);
 }
 
-// ==================================
-// RACING CHAMPIONSHIP
-// ==================================
+updateProfile();
+buildCards();
 
-const tracks=[
- {name:"City Circuit",road:"#444b5d",side:"#23724d",speed:4},
- {name:"Desert Run",road:"#a87843",side:"#c69b53",speed:5},
- {name:"Ice Highway",road:"#a5d9ec",side:"#427d9d",speed:5.5},
- {name:"Neon Speedway",road:"#33264f",side:"#11162d",speed:6}
-];
 
-function initRace(){
- world={
- track:0,lane:1,obstacles:[],distance:0,
- score:0,health:3,boost:100,spawn:0,
- over:false,left:false,right:false
+// ==========================================
+// CHUNK 2: RACING CHAMPIONSHIP
+// ==========================================
+
+function startRace(){
+ gameData={
+ score:0,track:0,stage:1,health:100,
+ fuel:100,nitro:100,coins:0,
+ player:{x:425,lane:1},
+ distance:0,speed:0,traffic:[],
+ timer:0,finished:false,
+ upgrades:JSON.parse(localStorage.getItem("raceUpgrades")||'{"engine":0,"armor":0,"nitro":0}')
  };
- controls.innerHTML=`
- <p>Select your track</p>
- <select id="trackSelect">
- <option value="0">🏙️ City Circuit</option>
- <option value="1">🌵 Desert Run</option>
- <option value="2">❄️ Ice Highway</option>
- <option value="3">🌃 Neon Speedway</option>
+
+ document.getElementById("controls").innerHTML=`
+ <div class="panel">
+ <h3>🏁 Racing Garage</h3>
+ <select id="raceTrack">
+ <option value="0">1. Neon City</option>
+ <option value="1">2. Desert Canyon</option>
+ <option value="2">3. Alpine Ice</option>
+ <option value="3">4. Midnight Highway</option>
  </select>
- <button onclick="raceChange()">START RACE</button>
- <p>← → Move | SPACE Boost</p>`;
+ <button onclick="buyRaceUpgrade('engine')">Engine Upgrade</button>
+ <button onclick="buyRaceUpgrade('armor')">Armor Upgrade</button>
+ <button onclick="buyRaceUpgrade('nitro')">Nitro Upgrade</button>
+ <p>Coins: <span id="raceCoins">0</span></p>
+ <p>Controls: A/D or arrows to steer, SPACE for nitro.</p>
+ </div>`;
+
+ document.getElementById("raceTrack").onchange=e=>{
+ gameData.track=Number(e.target.value);
+ };
+
+ gameData.traffic=[];
+ for(let i=0;i<8;i++)spawnTraffic();
 }
 
-function raceChange(){
- let w=world;
- w.track=Number(document.getElementById("trackSelect").value);
- w.lane=1;w.obstacles=[];w.distance=0;
- w.score=0;w.health=3;w.boost=100;
- w.spawn=0;w.over=false;
- message.textContent="GO! GO! GO!";
+function buyRaceUpgrade(type){
+ let costs={engine:100,armor:80,nitro:70};
+ let u=gameData.upgrades;
+ if(gameData.coins<costs[type]){
+ document.getElementById("message").textContent="Not enough coins!";
+ return;
+ }
+ if(u[type]>=5)return;
+ gameData.coins-=costs[type];
+ u[type]++;
+ localStorage.setItem("raceUpgrades",JSON.stringify(u));
 }
 
-function raceUpdate(dt){
- let w=world,t=tracks[w.track];
- if(w.over)return;
-
- if(keys.arrowleft||keys.a){
- if(!w.left){w.lane=Math.max(0,w.lane-1);w.left=true}
- }else w.left=false;
-
- if(keys.arrowright||keys.d){
- if(!w.right){w.lane=Math.min(2,w.lane+1);w.right=true}
- }else w.right=false;
-
- let boosting=keys[" "]&&w.boost>0;
- let speed=t.speed*(boosting?1.8:1);
-
- if(boosting)w.boost=Math.max(0,w.boost-dt);
- else w.boost=Math.min(100,w.boost+.15*dt);
-
- w.distance+=speed*dt;
- w.score+=Math.floor(speed*dt);
- w.spawn+=dt;
-
- if(w.spawn>Math.max(18,60-w.distance/150)){
- w.spawn=0;
- w.obstacles.push({
- lane:Math.floor(rand(0,3)),
- y:-50,
- kind:Math.random()<.2?"coin":"car"
+function spawnTraffic(){
+ gameData.traffic.push({
+ x:random(245,605),
+ y:random(-650,-50),
+ speed:random(1,3),
+ color:["#f45b69","#e8b44d","#9b8cff","#5de1bd"][Math.floor(random(0,4))]
  });
+}
+
+function updateRaceGame(dt){
+ let g=gameData,p=g.player,u=g.upgrades;
+
+ if(keys.a||keys.arrowleft)p.x-=5*dt;
+ if(keys.d||keys.arrowright)p.x+=5*dt;
+
+ p.x=clamp(p.x,230,620);
+
+ let nitro=keys[" "]&&g.nitro>0;
+ let baseSpeed=3+u.engine*.5;
+ g.speed=baseSpeed+(nitro?4:0);
+ g.nitro=clamp(g.nitro+(nitro?-0.8:0.15)*dt,0,100);
+
+ g.distance+=g.speed*dt;
+ g.score+=Math.floor(g.speed*dt);
+ g.timer+=dt;
+
+ if(g.timer>32){
+ g.timer=0;
+ spawnTraffic();
  }
 
- w.obstacles.forEach(o=>o.y+=speed*2*dt);
+ g.traffic.forEach(car=>{
+ car.y+=(g.speed-car.speed)*dt*2.2;
 
- let px=[245,350,455][w.lane];
- w.obstacles.forEach(o=>{
- if(o.y>370&&o.y<455&&o.lane===w.lane){
- if(o.kind==="coin")w.score+=100;
- else w.health--;
- o.y=600;
+ if(Math.abs(car.x-p.x)<39&&car.y>365&&car.y<450&&!car.hit){
+ car.hit=true;
+ g.health-=Math.max(5,18-u.armor*3);
  }
  });
 
- w.obstacles=w.obstacles.filter(o=>o.y<550);
+ g.traffic=g.traffic.filter(c=>c.y<570);
+ while(g.traffic.length<7)spawnTraffic();
 
- if(w.health<=0){
- w.over=true;
- message.textContent="🏁 RACE FINISHED! Score: "+w.score;
+ if(g.health<=0){
+ g.health=0;
+ completeGame();
  }
-
- info.textContent=`${t.name} | Score ${w.score} | Distance ${Math.floor(w.distance)} | ❤️ ${w.health} | Boost ${Math.floor(w.boost)}%`;
-}
-
-function raceDraw(){
- let w=world,t=tracks[w.track];
- rect(0,0,700,500,t.side);
- rect(190,0,320,500,t.road);
- rect(295,0,8,500,"white");
- rect(400,0,8,500,"white");
-
- for(let y=-30;y<550;y+=70){
- let yy=y+(w.distance*2)%70;
- rect(295,yy,8,35,"white");
- rect(400,yy,8,35,"white");
- }
-
- w.obstacles.forEach(o=>{
- let x=[245,350,455][o.lane];
- if(o.kind==="coin"){
- circle(x,o.y,15,"#ffdb36");
- txt("$",x-7,o.y+6,17,"#654000");
+ if(g.distance>=1800){
+ g.distance=0;
+ g.stage++;
+ g.coins+=100;
+ g.score+=250;
+ if(g.stage>4){
+ achievement("🏁 Racing Champion");
+ completeGame();
  }else{
- rect(x-18,o.y-25,36,50,"#dc4444");
- rect(x-13,o.y-18,26,12,"#9de7ff");
- rect(x-15,o.y+12,30,7,"#171717");
+ g.health=Math.min(100,g.health+15);
+ document.getElementById("message").textContent=
+ "TRACK COMPLETED! Bonus 100 coins!";
  }
+ }
+
+ document.getElementById("raceCoins").textContent=g.coins;
+
+ document.getElementById("gameInfo").textContent=
+ "Track "+(g.track+1)+" • Stage "+g.stage+
+ " • Score "+g.score+
+ " • Health "+Math.ceil(g.health)+
+ " • Nitro "+Math.floor(g.nitro)+"%";
+}
+
+function drawRaceGame(){
+ let g=gameData;
+ let backgrounds=["#123b37","#72512c","#668b9b","#16182f"];
+ rect(0,0,850,520,backgrounds[g.track]);
+
+ rect(195,0,460,520,"#303541");
+
+ for(let y=-70;y<550;y+=100){
+ let yy=(y+g.distance*2)%550;
+ rect(310,yy,9,45,"#eeeeee");
+ rect(535,yy,9,45,"#eeeeee");
+ }
+
+ for(let i=0;i<12;i++){
+ let y=(i*80+g.distance)%520;
+ rect(60,y,80,4,"#67b85c");
+ rect(690,y,80,4,"#67b85c");
+ }
+
+ g.traffic.forEach(c=>{
+ rect(c.x-17,c.y,34,57,c.color);
+ rect(c.x-12,c.y+6,24,12,"#c7edff");
  });
 
- let x=[245,350,455][w.lane];
- rect(x-19,380,38,65,"#43a8ff");
- rect(x-13,390,26,15,"#d7f2ff");
- rect(x-15,433,9,10,"#111");
- rect(x+6,433,9,10,"#111");
- rect(20,20,140,12,"#555");
- rect(20,20,140*w.boost/100,12,"#38d9f8");
- txt("BOOST",20,52,13);
+ let p=g.player;
+ rect(p.x-19,390,38,75,"#41baff");
+ rect(p.x-13,400,26,15,"#e6f7ff");
+ rect(p.x-14,445,8,10,"#111");
+ rect(p.x+6,445,8,10,"#111");
+
+ label("DISTANCE "+Math.floor(g.distance),20,30);
+ label("ENGINE "+g.upgrades.engine+"/5",20,55,13);
 }
-</script>
 
-<script>
-// ==================================
-// ZOMBIE SURVIVAL
-// ==================================
+// ==========================================
+// CHUNK 2: ZOMBIE SURVIVAL
+// ==========================================
 
-function initZombie(){
- world={
- p:{x:350,y:250,hp:100},
- z:[],bullets:[],ammo:30,
- wave:1,kills:0,score:0,
- spawn:0,shot:0,over:false,
- mouse:{x:350,y:100}
+function startZombie(){
+ gameData={
+ score:0,wave:1,kills:0,money:100,
+ player:{x:425,y:260,hp:100,max:100},
+ zombies:[],bullets:[],particles:[],
+ ammo:30,maxAmmo:30,reload:0,
+ fireCooldown:0,spawnTimer:0,
+ weapon:0,weaponLevels:[1,0,0],
+ boss:null,over:false
  };
 
- controls.innerHTML=`
- <p>WASD to move | Mouse to aim | Click to shoot</p>
- <button onclick="zReload()">🔄 RELOAD</button>`;
-
- canvas.onpointermove=e=>{
- let r=canvas.getBoundingClientRect();
- world.mouse={
- x:(e.clientX-r.left)*700/r.width,
- y:(e.clientY-r.top)*500/r.height
- };
- };
-
- canvas.onpointerdown=()=>zShoot();
-}
-
-function zReload(){
- world.ammo=30;
- message.textContent="Magazine reloaded!";
-}
-
-function zShoot(){
- let w=world,p=w.p;
- if(w.over||w.ammo<=0)return;
-
- let a=Math.atan2(w.mouse.y-p.y,w.mouse.x-p.x);
-
- w.bullets.push({
- x:p.x,y:p.y,
- vx:Math.cos(a)*11,
- vy:Math.sin(a)*11
- });
- w.ammo--;
-}
-
-function zombieUpdate(dt){
- let w=world,p=w.p;
- if(w.over)return;
-
- let dx=(keys.d||keys.arrowright?1:0)-
- (keys.a||keys.arrowleft?1:0);
-
- let dy=(keys.s||keys.arrowdown?1:0)-
- (keys.w||keys.arrowup?1:0);
-
- let l=Math.hypot(dx,dy)||1;
-
- p.x=clamp(p.x+dx/l*4*dt,15,685);
- p.y=clamp(p.y+dy/l*4*dt,15,485);
-
- w.shot-=dt;
-
- if(keys[" "]&&w.shot<=0){
- zShoot();
- w.shot=12;
- }
-
- w.spawn+=dt;
-
- if(w.spawn>Math.max(10,50-w.wave*2)){
- w.spawn=0;
-
- let side=Math.floor(rand(0,4));
- let x=side===0?0:side===1?700:rand(0,700);
- let y=side===2?0:side===3?500:rand(0,500);
-
- w.z.push({
- x,y,
- hp:1+Math.floor(w.wave/4),
- speed:rand(.7,1.2)+w.wave*.035
- });
- }
-
- w.bullets.forEach(b=>{
- b.x+=b.vx*dt;
- b.y+=b.vy*dt;
- });
-
- w.z.forEach(z=>{
- let a=Math.atan2(p.y-z.y,p.x-z.x);
- z.x+=Math.cos(a)*z.speed*dt;
- z.y+=Math.sin(a)*z.speed*dt;
-
- if(Math.hypot(p.x-z.x,p.y-z.y)<25){
- p.hp-=.13*dt;
- }
-
- w.bullets.forEach(b=>{
- if(!b.dead&&Math.hypot(b.x-z.x,b.y-z.y)<20){
- b.dead=true;
- z.hp--;
-
- if(z.hp<=0){
- z.dead=true;
- w.kills++;
- w.score+=10;
- }
- }
- });
- });
-
- w.z=w.z.filter(z=>!z.dead);
- w.bullets=w.bullets.filter(b=>
- !b.dead&&b.x>0&&b.x<700&&b.y>0&&b.y<500
- );
-
- if(w.kills>=w.wave*10)w.wave++;
-
- if(p.hp<=0){
- p.hp=0;
- w.over=true;
- message.textContent="💀 GAME OVER! Score: "+w.score;
- }
-
- info.textContent=
- `Health ${Math.ceil(p.hp)} | Wave ${w.wave} | Kills ${w.kills} | Score ${w.score} | Ammo ${w.ammo}`;
-}
-
-function zombieDraw(){
- let w=world,p=w.p;
-
- rect(0,0,700,500,"#172b23");
-
- for(let i=0;i<40;i++){
- circle(i*97%700,i*67%500,3,"#34533b");
- }
-
- w.z.forEach(z=>{
- circle(z.x,z.y,14,z.hp>1?"#b5b93e":"#58a65c");
- circle(z.x-4,z.y-3,2,"red");
- circle(z.x+4,z.y-3,2,"red");
- });
-
- w.bullets.forEach(b=>circle(b.x,b.y,5,"#ffe25c"));
-
- circle(p.x,p.y,16,"#4da8ff");
- circle(p.x,p.y-5,5,"#e9c9a1");
-
- rect(15,15,160,12,"#555");
- rect(15,15,160*p.hp/100,"#ef4444");
-}
-
-// ==================================
-// TOWER DEFENSE
-// ==================================
-
-function initTower(){
- world={
- coins:180,lives:15,wave:1,
- enemies:[],towers:[],shots:[],
- spawn:0,spawning:false,
- toSpawn:0,over:false,
- pending:null,selected:null
- };
-
- controls.innerHTML=`
- <button onclick="towerBuy(0)">🏹 Archer 50</button>
- <button onclick="towerBuy(1)">💣 Cannon 100</button>
- <button onclick="towerBuy(2)">⚡ Magic 150</button>
- <button onclick="towerUpgrade()">⬆ Upgrade selected</button>
- <button onclick="towerWave()">▶ START WAVE</button>
- <p>Click grass to build towers. Click a tower to select it.</p>`;
+ document.getElementById("controls").innerHTML=`
+ <div class="panel">
+ <h3>🔫 Weapon Shop</h3>
+ <button onclick="buyZombieWeapon(0)">Pistol Upgrade $50</button>
+ <button onclick="buyZombieWeapon(1)">Shotgun $150</button>
+ <button onclick="buyZombieWeapon(2)">Laser Rifle $250</button>
+ <button onclick="reloadZombie()">RELOAD</button>
+ <p>WASD to move • Mouse to aim • Click or SPACE to fire.</p>
+ </div>`;
 
  canvas.onpointerdown=e=>{
  let r=canvas.getBoundingClientRect();
- let x=(e.clientX-r.left)*700/r.width;
- let y=(e.clientY-r.top)*500/r.height;
- let w=world;
-
- let selected=w.towers.find(t=>
- Math.hypot(t.x-x,t.y-y)<22
- );
-
- if(selected){
- w.selected=selected;
- message.textContent="Tower selected!";
- return;
- }
-
- if(w.pending){
- if(Math.abs(y-250)<48){
- message.textContent="Cannot build on road!";
- return;
- }
-
- if(w.coins>=w.pending.cost){
- w.coins-=w.pending.cost;
- w.towers.push({
- ...w.pending,x,y,level:1,cool:0
- });
- message.textContent="Tower built!";
- }else{
- message.textContent="Not enough coins!";
- }
- w.pending=null;
- }
+ let x=(e.clientX-r.left)*850/r.width;
+ let y=(e.clientY-r.top)*520/r.height;
+ fireZombie(x,y);
  };
 }
 
-function towerBuy(i){
- world.pending=[
- {type:0,cost:50,range:125,damage:1,rate:30},
- {type:1,cost:100,range:145,damage:4,rate:75},
- {type:2,cost:150,range:175,damage:2,rate:18}
- ][i];
-
- message.textContent="Click grass to place tower.";
+function buyZombieWeapon(n){
+ let prices=[50,150,250];
+ let g=gameData;
+ if(g.money<prices[n]){
+ document.getElementById("message").textContent="Not enough money!";
+ return;
+ }
+ if(n>0&&g.weaponLevels[n]>0)return;
+ g.money-=prices[n];
+ g.weapon=n;
+ g.weaponLevels[n]++;
+ g.maxAmmo=[30,8,45][n];
+ g.ammo=g.maxAmmo;
 }
 
-function towerUpgrade(){
- let w=world,t=w.selected;
+function reloadZombie(){
+ let g=gameData;
+ if(g.reload>0||g.ammo===g.maxAmmo)return;
+ g.reload=65;
+}
 
- if(!t){
- message.textContent="Select a tower first.";
- return;
+function fireZombie(x,y){
+ let g=gameData;
+ if(!active||g.over||g.reload>0||g.ammo<=0)return;
+ if(g.fireCooldown>0)return;
+
+ let p=g.player;
+ let angle=Math.atan2(y-p.y,x-p.x);
+ let count=g.weapon===1?5:1;
+
+ for(let i=0;i<count;i++){
+ let spread=(i-(count-1)/2)*.14;
+ let a=angle+spread;
+ g.bullets.push({
+ x:p.x,y:p.y,
+ vx:Math.cos(a)*12,vy:Math.sin(a)*12,
+ damage:g.weapon===0?12:g.weapon===1?9:20
+ });
  }
 
- let cost=t.level*50;
+ g.ammo--;
+ g.fireCooldown=g.weapon===1?24:g.weapon===2?7:12;
+}
 
- if(w.coins<cost){
- message.textContent="Not enough coins.";
- return;
+function spawnZombie(){
+ let g=gameData;
+ let side=Math.floor(random(0,4));
+ let x=side===0?0:side===1?850:random(0,850);
+ let y=side===2?0:side===3?520:random(0,520);
+
+ let boss=g.wave%5===0&&g.kills%15===0&&!g.boss;
+
+ g.zombies.push({
+ x,y,
+ hp:boss?250+g.wave*20:15+g.wave*5,
+ max:boss?250+g.wave*20:15+g.wave*5,
+ speed:boss?.45:random(.7,1.3)+g.wave*.035,
+ boss,
+ damage:boss?25:8
+ });
+
+ if(boss)g.boss=g.zombies[g.zombies.length-1];
+}
+
+function updateZombieGame(dt){
+ let g=gameData,p=g.player;
+
+ let dx=(keys.d||keys.arrowright?1:0)-
+ (keys.a||keys.arrowleft?1:0);
+ let dy=(keys.s||keys.arrowdown?1:0)-
+ (keys.w||keys.arrowup?1:0);
+
+ p.x=clamp(p.x+dx*4*dt,15,835);
+ p.y=clamp(p.y+dy*4*dt,15,505);
+
+ if(keys[" "]&&g.fireCooldown<=0)
+ fireZombie(p.x+100,p.y);
+
+ g.fireCooldown-=dt;
+ if(g.reload>0){
+ g.reload-=dt;
+ if(g.reload<=0)g.ammo=g.maxAmmo;
  }
 
- w.coins-=cost;
+ g.spawnTimer+=dt;
+ let spawnRate=Math.max(7,35-g.wave*2);
+ if(g.spawnTimer>spawnRate&&g.zombies.length<25){
+ g.spawnTimer=0;
+ spawnZombie();
+ }
+
+ g.bullets.forEach(b=>{
+ b.x+=b.vx*dt;b.y+=b.vy*dt;
+ });
+
+ g.zombies.forEach(z=>{
+ let angle=Math.atan2(p.y-z.y,p.x-z.x);
+ z.x+=Math.cos(angle)*z.speed*dt;
+ z.y+=Math.sin(angle)*z.speed*dt;
+
+ if(Math.hypot(p.x-z.x,p.y-z.y)<27){
+ p.hp-=z.damage*.008*dt;
+ }
+
+ g.bullets.forEach(b=>{
+ if(!b.dead&&Math.hypot(b.x-z.x,b.y-z.y)<20){
+ b.dead=true;
+ z.hp-=b.damage;
+ if(z.hp<=0&&!z.dead){
+ z.dead=true;
+ g.kills++;
+ g.score+=z.boss?500:25;
+ g.money+=z.boss?150:15;
+ if(z.boss)g.boss=null;
+ }
+ }
+ });
+ });
+
+ g.zombies=g.zombies.filter(z=>!z.dead);
+ g.bullets=g.bullets.filter(b=>
+ !b.dead&&b.x>=0&&b.x<=850&&b.y>=0&&b.y<=520
+ );
+
+ g.wave=1+Math.floor(g.kills/10);
+
+ if(p.hp<=0){
+ p.hp=0;
+ completeGame();
+ }
+
+ document.getElementById("gameInfo").textContent=
+ "❤️ "+Math.ceil(p.hp)+
+ " • Wave "+g.wave+
+ " • Kills "+g.kills+
+ " • Ammo "+g.ammo+
+ " • Money $"+g.money+
+ " • Score "+g.score;
+}
+
+function drawZombieGame(){
+ let g=gameData;
+ rect(0,0,850,520,"#142b24");
+
+ for(let i=0;i<25;i++){
+ circle((i*113)%850,(i*73)%520,2,"#34553b");
+ }
+
+ g.zombies.forEach(z=>{
+ circle(z.x,z.y,z.boss?29:17,z.boss?"#8c292e":"#72a64b");
+ circle(z.x-5,z.y-4,3,"red");
+ circle(z.x+5,z.y-4,3,"red");
+ if(z.boss){
+ rect(z.x-35,z.y-42,70*z.hp/z.max,5,"#ff3333");
+ }
+ });
+
+ g.bullets.forEach(b=>circle(b.x,b.y,5,"#ffe35b"));
+
+ circle(g.player.x,g.player.y,19,"#42aaff");
+
+ rect(15,15,170,13,"#454545");
+ rect(15,15,170*g.player.hp/g.player.max,13,"#e44");
+
+ label("ZOMBIE OUTBREAK",600,28,15,"#d7ffae");
+}
+
+// ==========================================
+// CHUNK 3: TOWER DEFENSE
+// ==========================================
+
+function startTower(){
+ gameData={
+ score:0,money:250,lives:20,wave:1,
+ towers:[],enemies:[],projectiles:[],
+ spawn:0,remaining:0,selected:null,
+ choice:0,started:false,completed:0
+ };
+
+ document.getElementById("controls").innerHTML=`
+ <div class="panel">
+ <h3>🏰 Tower Workshop</h3>
+ <button onclick="gameData.choice=0">🏹 Archer $60</button>
+ <button onclick="gameData.choice=1">💣 Cannon $110</button>
+ <button onclick="gameData.choice=2">🔮 Mage $150</button>
+ <button onclick="upgradeTower3()">⬆ Upgrade</button>
+ <button onclick="beginTowerWave()">START WAVE</button>
+ <p>Choose a tower, then click the battlefield to build it.</p>
+ <p>Click a tower to select it before upgrading.</p>
+ </div>`;
+
+ canvas.onpointerdown=e=>{
+ let r=canvas.getBoundingClientRect();
+ let x=(e.clientX-r.left)*850/r.width;
+ let y=(e.clientY-r.top)*520/r.height;
+ selectOrBuildTower(x,y);
+ };
+}
+
+function selectOrBuildTower(x,y){
+ let g=gameData;
+ let existing=g.towers.find(t=>Math.hypot(t.x-x,t.y-y)<28);
+ if(existing){g.selected=existing;return}
+
+ if(y<55||y>470||x<20||x>830)return;
+
+ let prices=[60,110,150];
+ let price=prices[g.choice];
+ if(g.money<price)return;
+
+ g.money-=price;
+ g.towers.push({
+ x,y,type:g.choice,
+ level:1,range:[125,105,150][g.choice],
+ damage:[12,32,18][g.choice],
+ cooldown:0,rate:[30,65,22][g.choice]
+ });
+}
+
+function upgradeTower3(){
+ let g=gameData,t=g.selected;
+ if(!t)return;
+ let price=t.level*90;
+ if(g.money<price)return;
+ if(t.level>=5)return;
+
+ g.money-=price;
  t.level++;
- t.damage+=2;
+ t.damage=Math.floor(t.damage*1.5);
  t.range+=15;
-
- message.textContent="Tower upgraded to level "+t.level;
+ t.rate=Math.max(8,t.rate-3);
 }
 
-function towerWave(){
- let w=world;
-
- if(w.over||w.spawning||w.enemies.length)return;
-
- w.spawning=true;
- w.toSpawn=5+w.wave*2;
- w.spawn=0;
-
- message.textContent="Wave "+w.wave+" incoming!";
+function beginTowerWave(){
+ let g=gameData;
+ if(g.remaining||g.enemies.length)return;
+ g.remaining=7+g.wave*3;
+ g.started=true;
 }
 
-function towerUpdate(dt){
- let w=world;
- if(w.over)return;
+function updateTowerGame(dt){
+ let g=gameData;
+ g.spawn+=dt;
 
- if(w.spawning){
- w.spawn+=dt;
+ if(g.remaining>0&&g.spawn>24){
+ g.spawn=0;
+ g.remaining--;
 
- if(w.spawn>40){
- w.spawn=0;
+ let armored=g.wave>=4&&Math.random()<.25;
+ let fast=Math.random()<.2;
 
- w.enemies.push({
+ g.enemies.push({
  x:0,y:250,
- hp:5+w.wave*2,
- max:5+w.wave*2,
- speed:1+w.wave*.08
+ hp:(12+g.wave*7)*(armored?2:1),
+ max:(12+g.wave*7)*(armored?2:1),
+ speed:(fast?1.8:1)*(1+g.wave*.06),
+ armor:armored?2:0,
+ reward:armored?35:20
  });
-
- w.toSpawn--;
-
- if(w.toSpawn<=0)w.spawning=false;
- }
  }
 
- w.enemies.forEach(e=>{
- e.x+=e.speed*dt;
-
- if(e.x>700){
+ g.enemies.forEach(e=>{
+ let targetX=850;
+ let dx=targetX-e.x;
+ e.x+=Math.min(e.speed*dt,dx);
+ if(e.x>=830){
  e.dead=true;
- w.lives--;
+ g.lives--;
  }
  });
 
- w.towers.forEach(t=>{
- t.cool-=dt;
-
- if(t.cool<=0){
- let e=w.enemies.find(e=>
+ g.towers.forEach(t=>{
+ t.cooldown-=dt;
+ if(t.cooldown<=0){
+ let target=g.enemies.find(e=>
  !e.dead&&Math.hypot(e.x-t.x,e.y-t.y)<t.range
  );
-
- if(e){
- w.shots.push({
- x:t.x,y:t.y,target:e,damage:t.damage
+ if(target){
+ target.hp-=Math.max(1,t.damage-target.armor);
+ t.cooldown=t.rate;
+ g.projectiles.push({
+ x:t.x,y:t.y,tx:target.x,ty:target.y,
+ color=["#ffdb72","#ff7658","#d8a0ff"][t.type]
  });
- t.cool=t.rate;
+ if(target.hp<=0){
+ target.dead=true;
+ g.money+=target.reward;
+ g.score+=target.reward;
  }
  }
- });
-
- w.shots.forEach(s=>{
- if(s.target.dead){
- s.dead=true;
- return;
- }
-
- s.target.hp-=s.damage;
- s.dead=true;
-
- if(s.target.hp<=0){
- s.target.dead=true;
- w.coins+=15;
  }
  });
 
- w.enemies=w.enemies.filter(e=>!e.dead);
- w.shots=w.shots.filter(s=>!s.dead);
+ g.projectiles.forEach(p=>p.life=(p.life||0)+dt);
+ g.projectiles=g.projectiles.filter(p=>p.life<9);
+ g.enemies=g.enemies.filter(e=>!e.dead);
 
- if(!w.spawning&&!w.enemies.length&&w.started){
- w.wave++;
- w.started=false;
+ if(g.started&&g.remaining===0&&g.enemies.length===0){
+ g.started=false;
+ g.wave++;
+ g.completed++;
+ g.money+=75;
+ g.score+=100;
+ if(g.completed>=15){
+ achievement("🏰 Master Defender");
+ completeGame();
+ }
  }
 
- if(w.spawning)w.started=true;
+ if(g.lives<=0)completeGame();
 
- if(w.lives<=0){
- w.over=true;
- message.textContent="🏰 KINGDOM DESTROYED!";
- }
-
- info.textContent=
- `Coins ${w.coins} | Base health ${w.lives} | Wave ${w.wave} | Towers ${w.towers.length}`;
+ document.getElementById("gameInfo").textContent=
+ "💰 $"+g.money+" • ❤️ "+g.lives+
+ " • Wave "+g.wave+" • Enemies "+g.enemies.length+
+ " • Score "+g.score;
 }
 
-function towerDraw(){
- let w=world;
+function drawTowerGame(){
+ let g=gameData;
+ rect(0,0,850,520,"#245239");
 
- rect(0,0,700,500,"#245137");
- rect(0,205,700,90,"#87633e");
-
- for(let x=0;x<700;x+=45){
- circle(x,250,3,"#b89a6d");
+ for(let y=0;y<520;y+=45){
+ for(let x=0;x<850;x+=45){
+ ctx.strokeStyle="#315f43";
+ ctx.strokeRect(x,y,45,45);
+ }
  }
 
- w.enemies.forEach(e=>{
- circle(e.x,e.y,14,"#df4e4e");
- rect(e.x-15,e.y-23,30*e.hp/e.max,5,"#48e36b");
- });
+ rect(0,220,850,60,"#a17c51");
 
- w.towers.forEach(t=>{
- circle(t.x,t.y,20,
- ["#60a5fa","#f97316","#c084fc"][t.type]
- );
- circle(t.x,t.y,7,"#222");
-
- if(t===w.selected){
+ g.towers.forEach(t=>{
+ circle(t.x,t.y,t.range,"#ffffff10");
+ circle(t.x,t.y,17,["#65aaff","#ff8756","#c18cff"][t.type]);
+ label(["🏹","💣","🔮"][t.type],t.x-11,t.y+7,18);
+ if(t===g.selected){
  ctx.strokeStyle="yellow";
  ctx.lineWidth=3;
- ctx.beginPath();
- ctx.arc(t.x,t.y,25,0,Math.PI*2);
- ctx.stroke();
+ ctx.beginPath();ctx.arc(t.x,t.y,25,0,7);ctx.stroke();
  }
  });
 
- w.shots.forEach(s=>{
- circle(s.target.x,s.target.y,5,"#ffed70");
+ g.enemies.forEach(e=>{
+ circle(e.x,e.y,15,e.armor?"#9d8b73":"#e44d55");
+ rect(e.x-16,e.y-24,32*e.hp/e.max,5,"#555");
+ rect(e.x-16,e.y-24,32*e.hp/e.max,5,"#6ee47d");
+ });
+
+ g.projectiles.forEach(p=>{
+ circle(p.tx,p.ty,5,p.color);
  });
 }
-</script>
 
-<script>
-// ==================================
-// RPG ADVENTURE
-// ==================================
+// ==========================================
+// CHUNK 3: RPG ADVENTURE
+// ==========================================
 
-function initRPG(){
- world={
- x:1,y:1,hp:100,maxhp:100,
- level:1,xp:0,gold:0,
- potions:2,room:1,
+function startRPG(){
+ gameData={
+ score:0,level:1,xp:0,gold:100,
+ hp:100,maxHp:100,
+ attack:12,defense:2,
+ potions:3,room:1,
+ player:{x:1,y:1},
  monsters:[],items:[],
- over:false,attack:0
+ inventory:["Wooden Sword"],
+ map:[],cooldown:0,
+ quest:0
  };
+ generateDungeon();
 
- makeDungeon();
-
- controls.innerHTML=`
- <p>WASD / Arrow keys to move and fight.</p>
- <button onclick="usePotion()">🧪 USE POTION</button>
- <button onclick="nextDungeon()">🚪 NEXT DUNGEON</button>`;
+ document.getElementById("controls").innerHTML=`
+ <div class="panel">
+ <h3>⚔️ Hero Equipment</h3>
+ <button onclick="useRPGPotion()">🧪 Health Potion</button>
+ <button onclick="buyRPGPotion()">Buy Potion $40</button>
+ <button onclick="showRPGInventory()">🎒 Inventory</button>
+ <button onclick="rpgRest()">🏕️ Rest at Camp</button>
+ <p>Move with WASD or arrows. Walk into monsters to attack.</p>
+ </div>`;
 }
 
-function makeDungeon(){
- let w=world;
-
- w.map=Array.from({length:10},(_,y)=>
- Array.from({length:14},(_,x)=>
- x===0||x===13||y===0||y===9?1:0
+function generateDungeon(){
+ let g=gameData;
+ g.map=Array.from({length:10},(_,y)=>
+ Array.from({length:15},(_,x)=>
+ x===0||y===0||x===14||y===9?1:0
  ));
 
- for(let i=0;i<14;i++){
- let x=Math.floor(rand(2,12));
- let y=Math.floor(rand(2,8));
- w.map[y][x]=1;
+ for(let i=0;i<15+g.room;i++){
+ let x=2+Math.floor(random(0,11));
+ let y=2+Math.floor(random(0,6));
+ if(!(x===1&&y===1))g.map[y][x]=1;
  }
 
- w.map[1][1]=0;
+ g.map[1][1]=0;
+ g.monsters=[];
+ g.items=[];
 
- w.monsters=[];
-
- for(let i=0;i<3+w.room;i++){
- let x=Math.floor(rand(2,12));
- let y=Math.floor(rand(2,8));
-
- if(w.map[y][x]===0){
- w.monsters.push({
- x,y,
- hp:15+w.room*5,
- damage:5+w.room
+ for(let i=0;i<3+g.room;i++){
+ let x=2+Math.floor(random(0,11));
+ let y=2+Math.floor(random(0,6));
+ if(g.map[y][x]===0){
+ g.monsters.push({
+ x,y,hp:20+g.room*8,
+ max:20+g.room*8,
+ attack:5+g.room*2,
+ boss:i===0&&g.room%5===0
  });
  }
  }
-
- w.items=[];
 
  for(let i=0;i<5;i++){
- let x=Math.floor(rand(2,12));
- let y=Math.floor(rand(2,8));
-
- if(w.map[y][x]===0){
- w.items.push({
- x,y,type:i%2?"gold":"potion"
- });
- }
+ let x=2+Math.floor(random(0,11));
+ let y=2+Math.floor(random(0,6));
+ if(g.map[y][x]===0)g.items.push({x,y,value:20+g.room*5});
  }
 
- w.x=1;
- w.y=1;
+ g.player={x:1,y:1};
 }
 
-function moveRPG(dx,dy){
- let w=world;
+function rpgMove(dx,dy){
+ let g=gameData;
+ let p=g.player;
+ let x=p.x+dx,y=p.y+dy;
 
- if(w.over)return;
+ if(g.map[y]?.[x]!==0)return;
 
- let x=w.x+dx;
- let y=w.y+dy;
+ let monster=g.monsters.find(m=>m.x===x&&m.y===y);
 
- if(w.map[y]?.[x]!==0)return;
+ if(monster){
+ let damage=Math.max(1,g.attack-monster.defense||0);
+ monster.hp-=damage;
+ g.hp-=Math.max(1,monster.attack-g.defense);
 
- let m=w.monsters.find(a=>a.x===x&&a.y===y);
-
- if(m){
- m.hp-=12+w.level*3;
- w.hp-=m.damage;
-
- if(m.hp<=0){
- w.monsters=w.monsters.filter(a=>a!==m);
- w.xp+=20;
-
- if(w.xp>=w.level*40){
- w.xp=0;
- w.level++;
- w.maxhp+=15;
- w.hp=w.maxhp;
- message.textContent="⭐ LEVEL UP! Level "+w.level;
+ if(monster.hp<=0){
+ g.monsters=g.monsters.filter(m=>m!==monster);
+ g.xp+=30;
+ g.score+=50;
+ g.gold+=monster.boss?100:20;
+ if(g.xp>=g.level*100){
+ g.xp=0;g.level++;
+ g.maxHp+=20;g.attack+=4;g.hp=g.maxHp;
+ message.textContent="LEVEL UP! New hero level "+g.level;
+ }
  }
  }else{
- message.textContent="You attacked a monster!";
- }
-
- }else{
- w.x=x;
- w.y=y;
- }
-
- let item=w.items.find(a=>a.x===x&&a.y===y);
-
+ p.x=x;p.y=y;
+ let item=g.items.find(i=>i.x===x&&i.y===y);
  if(item){
- if(item.type==="gold")w.gold+=25;
- else w.potions++;
-
- w.items=w.items.filter(a=>a!==item);
+ g.gold+=item.value;
+ g.score+=item.value;
+ g.items=g.items.filter(i=>i!==item);
+ }
  }
 
- if(w.hp<=0){
- w.hp=0;
- w.over=true;
- message.textContent="💀 ADVENTURE OVER";
- }
-}
-
-function usePotion(){
- let w=world;
-
- if(w.potions>0&&w.hp>0){
- w.potions--;
- w.hp=Math.min(w.maxhp,w.hp+40);
- message.textContent="Health restored!";
+ if(g.hp<=0){
+ g.hp=0;
+ completeGame();
  }
 }
 
-function nextDungeon(){
- let w=world;
+function useRPGPotion(){
+ let g=gameData;
+ if(g.potions<=0||g.hp>=g.maxHp)return;
+ g.potions--;
+ g.hp=Math.min(g.maxHp,g.hp+45);
+}
 
- if(w.monsters.length){
- message.textContent="Defeat every monster first!";
+function buyRPGPotion(){
+ let g=gameData;
+ if(g.gold<40)return;
+ g.gold-=40;g.potions++;
+}
+
+function rpgRest(){
+ let g=gameData;
+ if(g.gold<50)return;
+ g.gold-=50;
+ g.hp=g.maxHp;
+}
+
+function showRPGInventory(){
+ let g=gameData;
+ message.textContent="Inventory: "+g.inventory.join(", ")+
+ " | Potions: "+g.potions;
+}
+
+function updateRPGGame(dt){
+ let g=gameData;
+ g.cooldown-=dt;
+
+ if(g.cooldown<=0){
+ let dx=0,dy=0;
+ if(keys.a||keys.arrowleft)dx=-1;
+ else if(keys.d||keys.arrowright)dx=1;
+ else if(keys.w||keys.arrowup)dy=-1;
+ else if(keys.s||keys.arrowdown)dy=1;
+
+ if(dx||dy){
+ rpgMove(dx,dy);
+ g.cooldown=9;
+ }
+ }
+
+ if(g.monsters.length===0){
+ g.quest++;
+ }
+
+ document.getElementById("gameInfo").textContent=
+ "❤️ "+g.hp+"/"+g.maxHp+
+ " • Level "+g.level+
+ " • XP "+g.xp+
+ " • Gold "+g.gold+
+ " • Dungeon "+g.room+
+ " • Enemies "+g.monsters.length;
+}
+
+function drawRPGGame(){
+ let g=gameData;
+
+ for(let y=0;y<10;y++){
+ for(let x=0;x<15;x++){
+ rect(x*56.6,y*52,55,51,
+ g.map[y][x]?"#384257":"#77634c");
+ }
+ }
+
+ g.items.forEach(i=>label("💰",i.x*56.6+12,i.y*52+36,22));
+ g.monsters.forEach(m=>{
+ label(m.boss?"👹":"👾",m.x*56.6+8,m.y*52+38,25);
+ });
+ label("🧙",g.player.x*56.6+8,g.player.y*52+38,26);
+}
+
+// ==========================================
+// CHUNK 3: SPACE INVADERS
+// ==========================================
+
+function startSpace(){
+ gameData={
+ score:0,level:1,lives:4,
+ player:{x:425},
+ bullets:[],enemyBullets:[],
+ enemies:[],boss:null,
+ cooldown:0,weapon:1,
+ powerups:[],formationDirection:1
+ };
+ createSpaceWave();
+
+ document.getElementById("controls").innerHTML=`
+ <div class="panel">
+ <h3>🚀 Starfighter Controls</h3>
+ <button onclick="buySpaceWeapon()">Upgrade Weapon $200</button>
+ <p>Move with arrows or A/D • SPACE to fire.</p>
+ <p>Collect falling power-ups. Avoid alien projectiles.</p>
+ </div>`;
+}
+
+function createSpaceWave(){
+ let g=gameData;
+ g.enemies=[];
+ g.boss=null;
+ g.formationDirection=1;
+
+ if(g.level%3===0){
+ g.boss={
+ x:425,y:95,
+ hp:150+g.level*35,
+ max:150+g.level*35,
+ direction:1
+ };
  return;
  }
 
- w.room++;
- makeDungeon();
-
- message.textContent="Entering dungeon "+w.room;
-}
-
-function rpgUpdate(dt){
- let w=world;
- if(w.over)return;
-
- w.attack-=dt;
-
- if(w.attack<=0){
- let dx=0,dy=0;
-
- if(keys.arrowleft||keys.a)dx=-1;
- else if(keys.arrowright||keys.d)dx=1;
- else if(keys.arrowup||keys.w)dy=-1;
- else if(keys.arrowdown||keys.s)dy=1;
-
- if(dx||dy){
- moveRPG(dx,dy);
- w.attack=9;
- }
- }
-
- info.textContent=
- `❤️ ${w.hp}/${w.maxhp} | Level ${w.level} | XP ${w.xp}/${w.level*40} | Gold ${w.gold} | Potions ${w.potions} | Dungeon ${w.room}`;
-}
-
-function rpgDraw(){
- let w=world;
-
- for(let y=0;y<10;y++){
- for(let x=0;x<14;x++){
- rect(
- x*50,y*50,48,48,
- w.map[y][x]?"#34405b":"#75634e"
- );
- }
- }
-
- w.items.forEach(i=>{
- txt(i.type==="gold"?"💰":"🧪",
- i.x*50+9,i.y*50+34,23);
- });
-
- w.monsters.forEach(m=>{
- txt("👾",m.x*50+8,m.y*50+35,27);
- });
-
- txt("🧙",w.x*50+8,w.y*50+36,27);
-}
-
-// ==================================
-// SPACE INVADERS
-// ==================================
-
-function initSpace(){
- world={
- level:1,score:0,lives:3,
- p:{x:350},
- enemies:[],bullets:[],
- enemyBullets:[],
- cool:0,over:false,boss:null
- };
-
- spaceLevel();
-
- controls.innerHTML=`
- <p>← → or A/D to move | SPACE to shoot</p>`;
-}
-
-function spaceLevel(){
- let w=world;
-
- w.enemies=[];
- w.bullets=[];
- w.enemyBullets=[];
- w.boss=null;
-
- let rows=Math.min(2+Math.ceil(w.level/2),5);
+ let rows=Math.min(2+Math.ceil(g.level/2),6);
 
  for(let r=0;r<rows;r++){
- for(let c=0;c<8;c++){
- w.enemies.push({
- x:90+c*72,
- y:60+r*42,
- hp:1+Math.floor(w.level/5)
+ for(let c=0;c<10;c++){
+ g.enemies.push({
+ x:65+c*75,y:65+r*43,
+ hp:1+Math.floor(g.level/4),
+ type:r%3
  });
  }
- }
-
- // Boss appears on levels 5 and 10.
- if(w.level%5===0){
- w.boss={
- x:350,y:70,
- hp:20+w.level*5,
- max:20+w.level*5,
- dir:1
- };
  }
 }
 
-function spaceUpdate(dt){
- let w=world,p=w.p;
+function buySpaceWeapon(){
+ let g=gameData;
+ if(g.score<200)return;
+ g.score-=200;
+ g.weapon=Math.min(4,g.weapon+1);
+}
 
- if(w.over)return;
+function updateSpaceGame(dt){
+ let g=gameData,p=g.player;
 
- if(keys.arrowleft||keys.a)p.x-=5*dt;
- if(keys.arrowright||keys.d)p.x+=5*dt;
+ p.x=clamp(p.x+
+ ((keys.d||keys.arrowright?1:0)-
+ (keys.a||keys.arrowleft?1:0))*6*dt,25,825);
 
- p.x=clamp(p.x,20,680);
+ g.cooldown-=dt;
 
- w.cool-=dt;
-
- if(keys[" "]&&w.cool<=0){
- w.bullets.push({x:p.x,y:440});
- w.cool=12;
+ if(keys[" "]&&g.cooldown<=0){
+ let count=g.weapon;
+ for(let i=0;i<count;i++){
+ g.bullets.push({
+ x:p.x+(i-(count-1)/2)*12,
+ y:450,v:9
+ });
+ }
+ g.cooldown=12;
  }
 
- w.bullets.forEach(b=>{
- b.y-=8*dt;
- });
+ g.bullets.forEach(b=>b.y-=b.v*dt);
 
- w.enemyBullets.forEach(b=>{
- b.y+=4*dt;
-
- if(Math.hypot(b.x-p.x,b.y-455)<18){
- b.dead=true;
- w.lives--;
- }
- });
-
- w.enemies.forEach(e=>{
- e.x+=Math.sin(performance.now()/700)*.7*dt;
- e.y+=.12*dt;
-
- w.bullets.forEach(b=>{
+ g.enemies.forEach(e=>{
+ e.x+=g.formationDirection*(.3+g.level*.035)*dt;
+ g.bullets.forEach(b=>{
  if(!b.dead&&Math.hypot(b.x-e.x,b.y-e.y)<20){
- b.dead=true;
- e.hp--;
-
- if(e.hp<=0){
- e.dead=true;
- w.score+=10*w.level;
+ b.dead=true;e.hp--;
+ if(e.hp<=0){e.dead=true;g.score+=20}
  }
+ });
+ });
+
+ if(g.enemies.some(e=>e.x>820||e.x<30))
+ g.formationDirection*=-1;
+
+ g.enemyBullets.forEach(b=>{
+ b.y+=b.speed*dt;
+ if(Math.hypot(b.x-p.x,b.y-455)<20){
+ b.dead=true;g.lives--;
  }
  });
 
- if(e.y>440)w.over=true;
- });
+ if(Math.random()<.012*dt&&g.enemies.length){
+ let e=g.enemies[Math.floor(random(0,g.enemies.length))];
+ g.enemyBullets.push({x:e.x,y:e.y,speed:3+g.level*.15});
+ }
 
- w.enemies=w.enemies.filter(e=>!e.dead);
+ if(g.boss){
+ let b=g.boss;
+ b.x+=b.direction*(2+g.level*.15)*dt;
+ if(b.x>760||b.x<90)b.direction*=-1;
 
- if(w.boss){
- let b=w.boss;
-
- b.x+=b.dir*(2+w.level*.15)*dt;
-
- if(b.x<70||b.x>630)b.dir*=-1;
-
- w.bullets.forEach(a=>{
- if(!a.dead&&Math.hypot(a.x-b.x,a.y-b.y)<38){
- a.dead=true;
- b.hp--;
- w.score+=2;
+ g.bullets.forEach(a=>{
+ if(!a.dead&&Math.hypot(a.x-b.x,a.y-b.y)<40){
+ a.dead=true;b.hp--;
  }
  });
 
- if(Math.random()<.012*dt){
- w.enemyBullets.push({x:b.x,y:b.y+20});
- }
+ if(Math.random()<.02*dt)
+ g.enemyBullets.push({x:b.x,y:b.y+25,speed:4});
 
  if(b.hp<=0){
- w.score+=500;
- w.boss=null;
- message.textContent="👑 BOSS DEFEATED!";
+ g.score+=1000;
+ g.boss=null;
  }
  }
 
- w.bullets=w.bullets.filter(b=>b.y>0&&!b.dead);
+ g.enemies=g.enemies.filter(e=>!e.dead);
+ g.bullets=g.bullets.filter(b=>!b.dead&&b.y>0);
+ g.enemyBullets=g.enemyBullets.filter(b=>!b.dead&&b.y<520);
 
- w.enemyBullets=w.enemyBullets.filter(b=>
- b.y<500&&!b.dead
- );
-
- if(!w.enemies.length&&!w.boss){
- if(w.level===10){
- w.over=true;
- message.textContent="🏆 GALAXY SAVED! YOU WIN!";
+ if(!g.enemies.length&&!g.boss){
+ if(g.level>=12){
+ achievement("🚀 Galaxy Defender");
+ completeGame();
  }else{
- w.level++;
- spaceLevel();
- message.textContent="⭐ LEVEL "+w.level+"!";
+ g.level++;
+ g.lives=Math.min(5,g.lives+1);
+ createSpaceWave();
+ message.textContent="LEVEL CLEARED! BONUS LIFE!";
  }
  }
 
- if(w.lives<=0){
- w.over=true;
- message.textContent="GAME OVER! Score: "+w.score;
- }
+ if(g.lives<=0)completeGame();
 
- info.textContent=
- `Level ${w.level}/10 | Score ${w.score} | Lives ${w.lives} | Aliens ${w.enemies.length}`;
+ document.getElementById("gameInfo").textContent=
+ "Level "+g.level+"/12 • Lives "+g.lives+
+ " • Weapon "+g.weapon+" • Score "+g.score;
 }
 
-function spaceDraw(){
- let w=world;
+function drawSpaceGame(){
+ let g=gameData;
+ rect(0,0,850,520,"#080d24");
 
- rect(0,0,700,500,"#080d24");
-
- for(let i=0;i<60;i++){
- circle(i*137%700,i*83%500,1,"#9eb7ff");
+ for(let i=0;i<85;i++){
+ circle(i*137%850,i*89%520,1,"#b9c7ff");
  }
 
- txt("🚀",w.p.x-18,470,35);
+ label("🚀",g.player.x-15,480,34);
+ g.enemies.forEach(e=>label(["👾","👽","🛸"][e.type],e.x-14,e.y+10,24));
+ g.bullets.forEach(b=>rect(b.x-2,b.y,4,15,"#5ffff0"));
+ g.enemyBullets.forEach(b=>circle(b.x,b.y,5,"#ff5656"));
 
- w.enemies.forEach(e=>{
- txt("👽",e.x-15,e.y+12,26);
+ if(g.boss){
+ label("👹",g.boss.x-30,g.boss.y+15,55);
+ rect(220,25,410,10,"#555");
+ rect(220,25,410*g.boss.hp/g.boss.max,10,"#ff4040");
+ }
+}
+
+// ==========================================
+// CHUNK 4: PLATFORM EXPLORER
+// ==========================================
+
+function startPlatform(){
+ gameData={
+ score:0,world:1,coins:0,lives:3,
+ player:{x:45,y:380,vx:0,vy:0,ground:false},
+ platforms:[],enemies:[],gems:[],
+ checkpoint:45
+ };
+ createPlatformWorld();
+
+ document.getElementById("controls").innerHTML=`
+ <div class="panel">
+ <h3>🕹️ Platform Explorer</h3>
+ <p>A/D or arrows to move • W, UP or SPACE to jump.</p>
+ <p>Collect gems and reach the golden exit.</p>
+ </div>`;
+}
+
+function createPlatformWorld(){
+ let g=gameData;
+ let difficulty=g.world;
+ g.platforms=[
+ {x:0,y:470,w:850,h:50},
+ {x:120,y:380,w:140,h:18},
+ {x:320,y:310,w:130,h:18},
+ {x:520,y:240,w:140,h:18},
+ {x:700,y:350,w:100,h:18},
+ {x:280,y:430,w:80,h:18}
+ ];
+
+ g.gems=[];
+ for(let i=0;i<5+difficulty;i++){
+ let p=g.platforms[1+Math.floor(random(0,g.platforms.length-1))];
+ g.gems.push({x:p.x+random(10,p.w-10),y:p.y-25});
+ }
+
+ g.enemies=[];
+ for(let i=0;i<difficulty+1;i++){
+ g.enemies.push({
+ x:150+i*150,y:445,
+ min:100+i*120,max:260+i*130,
+ direction:1,speed:1+difficulty*.2
+ });
+ }
+
+ g.exit={x:790,y:400};
+ g.player.x=45;
+ g.player.y=400;
+ g.player.vy=0;
+}
+
+function updatePlatformGame(dt){
+ let g=gameData,p=g.player;
+
+ p.vx=((keys.d||keys.arrowright?1:0)-
+ (keys.a||keys.arrowleft?1:0))*4.5;
+
+ p.x=clamp(p.x+p.vx*dt,0,825);
+
+ if((keys[" "]||keys.w||keys.arrowup)&&p.ground){
+ p.vy=-11;
+ p.ground=false;
+ }
+
+ p.vy+=.48*dt;
+ p.y+=p.vy*dt;
+ p.ground=false;
+
+ g.platforms.forEach(b=>{
+ if(p.x+22>b.x&&p.x<b.x+b.w&&
+ p.y+30>b.y&&p.y+30-p.vy*dt<=b.y&&p.vy>=0){
+ p.y=b.y-30;
+ p.vy=0;
+ p.ground=true;
+ }
  });
 
- w.bullets.forEach(b=>{
- rect(b.x-2,b.y,4,13,"#6afff0");
+ g.enemies.forEach(e=>{
+ e.x+=e.direction*e.speed*dt;
+ if(e.x<e.min||e.x>e.max)e.direction*=-1;
+
+ if(Math.abs(p.x-e.x)<25&&Math.abs(p.y-e.y)<28){
+ if(p.vy>0){
+ e.dead=true;p.vy=-7;g.score+=50;
+ }else{
+ g.lives--;
+ p.x=g.checkpoint;p.y=400;p.vy=0;
+ }
+ }
  });
 
- w.enemyBullets.forEach(b=>{
- circle(b.x,b.y,5,"#ff5252");
+ g.enemies=g.enemies.filter(e=>!e.dead);
+
+ g.gems=g.gems.filter(c=>{
+ if(Math.hypot(p.x-c.x,p.y-c.y)<24){
+ g.coins++;g.score+=30;return false;
+ }
+ return true;
  });
 
- if(w.boss){
- txt("👹",w.boss.x-25,w.boss.y+20,45);
+ if(p.y>550){
+ g.lives--;
+ p.x=g.checkpoint;p.y=400;p.vy=0;
+ }
 
- rect(220,20,260,10,"#555");
+ if(p.x>g.exit.x-30&&p.y>g.exit.y-50){
+ g.world++;
+ g.score+=250;
+ g.checkpoint=45;
+ if(g.world>8){
+ achievement("🕹️ Platform Master");
+ completeGame();
+ }else{
+ createPlatformWorld();
+ message.textContent="WORLD COMPLETED! WELCOME TO WORLD "+g.world;
+ }
+ }
 
- rect(
- 220,20,
- 260*w.boss.hp/w.boss.max,
- 10,"#ef4444"
+ if(g.lives<=0)completeGame();
+
+ document.getElementById("gameInfo").textContent=
+ "World "+g.world+"/8 • ❤️ "+g.lives+
+ " • Gems "+g.coins+" • Score "+g.score;
+}
+
+function drawPlatformGame(){
+ let g=gameData;
+ let sky=["#16294c","#35204c","#16445a","#433052"];
+ rect(0,0,850,520,sky[(g.world-1)%sky.length]);
+
+ for(let i=0;i<12;i++)
+ circle(i*79+20,80+(i%3)*40,2,"#ffffff");
+
+ g.platforms.forEach(p=>{
+ rect(p.x,p.y,p.w,p.h,"#59a66c");
+ rect(p.x,p.y,p.w,5,"#b1ef8c");
+ });
+
+ g.gems.forEach(c=>circle(c.x,c.y,9,"#ffe34b"));
+
+ g.enemies.forEach(e=>{
+ circle(e.x,e.y,16,"#f16b62");
+ });
+
+ rect(g.exit.x,g.exit.y,30,65,"#ffd447");
+ rect(g.player.x,g.player.y,24,30,"#4abaff");
+}
+
+// ==========================================
+// CHUNK 4: BRICK BREAKER
+// ==========================================
+
+function startBrick(){
+ gameData={
+ score:0,stage:1,lives:4,
+ paddle:375,
+ ball:{x:425,y:440,vx:3,vy:-4},
+ bricks:[],powerups:[],
+ started:false,
+ wide:100
+ };
+ createBrickStage();
+
+ document.getElementById("controls").innerHTML=`
+ <div class="panel">
+ <h3>🧱 Brick Breaker</h3>
+ <p>Move using the arrow keys or mouse.</p>
+ <p>SPACE launches the ball. Catch falling power-ups!</p>
+ </div>`;
+
+ canvas.onpointermove=e=>{
+ let r=canvas.getBoundingClientRect();
+ gameData.paddle=clamp(
+ (e.clientX-r.left)*850/r.width-gameData.wide/2,
+ 0,850-gameData.wide
  );
+ };
+}
+
+function createBrickStage(){
+ let g=gameData;
+ g.bricks=[];
+ let rows=Math.min(4+g.stage,9);
+
+ for(let r=0;r<rows;r++){
+ for(let c=0;c<10;c++){
+ g.bricks.push({
+ x:25+c*81,y:55+r*32,
+ hp:1+(r%3===0?Math.floor(g.stage/3):0),
+ color=["#e75c7c","#f1a04a","#6bc7e8","#ad7aff"][r%4]
+ });
+ }
  }
 }
 
-// ==================================
-// END OF ARCADE
-// ==================================
-</script>
- <script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js");
-  });
+function updateBrickGame(dt){
+ let g=gameData,b=g.ball;
+
+ if(keys.arrowleft||keys.a)g.paddle-=7*dt;
+ if(keys.arrowright||keys.d)g.paddle+=7*dt;
+ g.paddle=clamp(g.paddle,0,850-g.wide);
+
+ if(!g.started){
+ if(keys[" "])g.started=true;
+ b.x=g.paddle+g.wide/2;
+ return;
+ }
+
+ b.x+=b.vx*dt;
+ b.y+=b.vy*dt;
+
+ if(b.x<8||b.x>842)b.vx*=-1;
+ if(b.y<8)b.vy*=-1;
+
+ if(b.y>430&&b.y<465&&
+ b.x>g.paddle&&b.x<g.paddle+g.wide&&b.vy>0){
+ b.vy=-Math.abs(b.vy);
+ b.vx+=(b.x-g.paddle-g.wide/2)*.06;
+ }
+
+ g.bricks.forEach(br=>{
+ if(!br.dead&&b.x>br.x&&b.x<br.x+75&&
+ b.y>br.y&&b.y<br.y+25&&b.vy<0){
+ b.vy=Math.abs(b.vy);
+ br.hp--;
+ if(br.hp<=0){
+ br.dead=true;g.score+=25;
+ if(Math.random()<.14){
+ g.powerups.push({x:br.x+35,y:br.y,type:Math.random()<.5?"wide":"life"});
+ }
+ }
+ }
+ });
+
+ g.bricks=g.bricks.filter(br=>!br.dead);
+
+ g.powerups.forEach(p=>{
+ p.y+=2*dt;
+ if(p.y>430&&p.x>g.paddle&&p.x<g.paddle+g.wide){
+ p.dead=true;
+ if(p.type==="wide")g.wide=Math.min(190,g.wide+25);
+ if(p.type==="life")g.lives++;
+ g.score+=50;
+ }
+ });
+
+ g.powerups=g.powerups.filter(p=>!p.dead&&p.y<520);
+
+ if(b.y>530){
+ g.lives--;
+ b.x=425;b.y=440;b.vx=3;b.vy=-4;
+ g.started=false;
+ if(g.lives<=0)completeGame();
+ }
+
+ if(!g.bricks.length){
+ g.stage++;
+ g.score+=250;
+ if(g.stage>12){
+ achievement("🧱 Brick Breaker Champion");
+ completeGame();
+ }else{
+ createBrickStage();
+ g.started=false;
+ b.x=425;b.y=440;
+ }
+ }
+
+ document.getElementById("gameInfo").textContent=
+ "Stage "+g.stage+"/12 • Lives "+g.lives+
+ " • Bricks "+g.bricks.length+" • Score "+g.score;
 }
+
+function drawBrickGame(){
+ let g=gameData;
+ rect(0,0,850,520,"#10152d");
+
+ g.bricks.forEach(b=>{
+ rect(b.x,b.y,75,24,b.color);
+ if(b.hp>1)rect(b.x,b.y,75,3,"white");
+ });
+
+ rect(g.paddle,465,g.wide,13,"#55e2ff");
+ circle(g.ball.x,g.ball.y,9,"white");
+
+ g.powerups.forEach(p=>{
+ rect(p.x,p.y,22,16,p.type==="wide"?"#4ef4d0":"#f5c44b");
+ });
+}
+
+// ==========================================
+// CHUNK 4: SNAKE EVOLUTION
+// ==========================================
+
+function startSnake(){
+ gameData={
+ score:0,stage:1,lives:3,
+ snake:[{x:10,y:10},{x:9,y:10},{x:8,y:10}],
+ direction:{x:1,y:0},
+ next:null,
+ food:{x:18,y:10},
+ obstacles:[],
+ tick:0,speed:10,
+ mission:0
+ };
+ createSnakeStage();
+
+ document.getElementById("controls").innerHTML=`
+ <div class="panel">
+ <h3>🐍 Snake Evolution</h3>
+ <p>Arrow keys or WASD to move.</p>
+ <p>Collect food, avoid your tail and survive the obstacles.</p>
+ </div>`;
+}
+
+function createSnakeStage(){
+ let g=gameData;
+ g.obstacles=[];
+
+ if(g.stage>=2){
+ for(let i=0;i<g.stage+3;i++){
+ g.obstacles.push({
+ x:Math.floor(random(2,30)),
+ y:Math.floor(random(2,18))
+ });
+ }
+ }
+
+ g.food={
+ x:Math.floor(random(2,30)),
+ y:Math.floor(random(2,18))
+ };
+}
+
+function updateSnakeGame(dt){
+ let g=gameData;
+
+ if(keys.arrowup||keys.w){
+ if(g.direction.y!==1)g.next={x:0,y:-1};
+ }
+ if(keys.arrowdown||keys.s){
+ if(g.direction.y!==-1)g.next={x:0,y:1};
+ }
+ if(keys.arrowleft||keys.a){
+ if(g.direction.x!==1)g.next={x:-1,y:0};
+ }
+ if(keys.arrowright||keys.d){
+ if(g.direction.x!==-1)g.next={x:1,y:0};
+ }
+
+ g.tick+=dt;
+ if(g.tick<g.speed)return;
+ g.tick=0;
+
+ if(g.next){
+ g.direction=g.next;g.next=null;
+ }
+
+ let head={
+ x:g.snake[0].x+g.direction.x,
+ y:g.snake[0].y+g.direction.y
+ };
+
+ let eating=head.x===g.food.x&&head.y===g.food.y;
+
+ if(head.x<0||head.x>=34||head.y<0||head.y>=20||
+ g.snake.slice(0,eating?g.snake.length:g.snake.length-1)
+ .some(s=>s.x===head.x&&s.y===head.y)||
+ g.obstacles.some(o=>o.x===head.x&&o.y===head.y)){
+ g.lives--;
+ if(g.lives<=0){completeGame();return}
+ g.snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];
+ g.direction={x:1,y:0};
+ g.next=null;
+ return;
+ }
+
+ g.snake.unshift(head);
+
+ if(eating){
+ g.score+=25;
+ g.mission++;
+ g.speed=Math.max(3,g.speed-.35);
+
+ g.food={
+ x:Math.floor(random(2,32)),
+ y:Math.floor(random(2,18))
+ };
+
+ if(g.mission>=10){
+ g.mission=0;
+ g.stage++;
+ g.speed=Math.max(2,g.speed-1);
+ createSnakeStage();
+ message.textContent="NEW SNAKE STAGE!";
+ }
+ }else{
+ g.snake.pop();
+ }
+
+ document.getElementById("gameInfo").textContent=
+ "Stage "+g.stage+" • Score "+g.score+
+ " • Lives "+g.lives+" • Length "+g.snake.length;
+}
+
+function drawSnakeGame(){
+ let g=gameData;
+ rect(0,0,850,520,"#101e22");
+
+ for(let x=0;x<850;x+=25)
+ for(let y=0;y<500;y+=25){
+ ctx.strokeStyle="#233c36";
+ ctx.strokeRect(x,y,25,25);
+ }
+
+ g.obstacles.forEach(o=>
+ rect(o.x*25,o.y*25,24,24,"#8c4650")
+ );
+
+ g.snake.forEach((s,i)=>
+ rect(s.x*25,s.y*25,23,23,i?"#36a56b":"#b1f76e")
+ );
+
+ circle(g.food.x*25+12,g.food.y*25+12,10,"#ff4e68");
+}
+
+// ==========================================
+// FINAL ENGINE: CONNECT ALL 8 GAMES
+// ==========================================
+
+function startSelectedGame(id){
+ switch(id){
+ case "race":startRace();break;
+ case "zombie":startZombie();break;
+ case "tower":startTower();break;
+ case "rpg":startRPG();break;
+ case "space":startSpace();break;
+ case "platform":startPlatform();break;
+ case "brick":startBrick();break;
+ case "snake":startSnake();break;
+ }
+}
+
+function updateGame(dt){
+ if(gameData.finished)return;
+
+ switch(currentGame){
+ case "race":updateRaceGame(dt);break;
+ case "zombie":updateZombieGame(dt);break;
+ case "tower":updateTowerGame(dt);break;
+ case "rpg":updateRPGGame(dt);break;
+ case "space":updateSpaceGame(dt);break;
+ case "platform":updatePlatformGame(dt);break;
+ case "brick":updateBrickGame(dt);break;
+ case "snake":updateSnakeGame(dt);break;
+ }
+}
+
+function drawGame(){
+ switch(currentGame){
+ case "race":drawRaceGame();break;
+ case "zombie":drawZombieGame();break;
+ case "tower":drawTowerGame();break;
+ case "rpg":drawRPGGame();break;
+ case "space":drawSpaceGame();break;
+ case "platform":drawPlatformGame();break;
+ case "brick":drawBrickGame();break;
+ case "snake":drawSnakeGame();break;
+ }
+}
+
+// ==========================================
+// FINAL FILE CLOSING
+// ==========================================
+
+window.addEventListener("beforeunload",()=>{
+ if(currentGame)stopGame();
+});
+
 </script>
 </body>
 </html>
+
