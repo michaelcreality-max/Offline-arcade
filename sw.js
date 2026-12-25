@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "offline-arcade-v1";
+const CACHE_NAME = "offline-arcade-v3";
 
 const FILES = [
   "./",
@@ -21,7 +21,7 @@ self.addEventListener("activate", event => {
     caches.keys().then(keys =>
       Promise.all(
         keys.filter(key => key !== CACHE_NAME)
-        .map(key => caches.delete(key))
+          .map(key => caches.delete(key))
       )
     )
   );
@@ -36,14 +36,15 @@ self.addEventListener("fetch", event => {
       if (cached) return cached;
 
       return fetch(event.request).then(response => {
-        if (response.ok && new URL(event.request.url).origin === location.origin) {
+        if (response.ok &&
+            new URL(event.request.url).origin === location.origin) {
           const copy = response.clone();
           caches.open(CACHE_NAME).then(cache =>
             cache.put(event.request, copy)
           );
         }
         return response;
-      });
-    }).catch(() => caches.match("./index.html"))
+      }).catch(() => caches.match("./index.html"));
+    })
   );
 });
