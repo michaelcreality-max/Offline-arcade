@@ -1,0 +1,13 @@
+
+{
+  "name": "Offline Arcade Pro",
+  "short_name": "Arcade",
+  "description": "Five offline arcade games",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090d1c",
+  "theme_color": "#151b36",
+  "orientation": "landscape",
+  "icons": []
+}
